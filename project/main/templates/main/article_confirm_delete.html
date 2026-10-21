@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Удаление поста
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <form action="" method="post">
+        {% csrf_token %}
+
+        <p>Вы действительно хотите удалить пост с названием: <b>{{ article.name }}</b></p>
+
+        <input type="submit" value="Да" class="btn btn-dark">
+        <a href="{% url 'news-detail' article.pk %}" class="btn btn-primary"></a>
+    </form>
+</div>
+{% endblock %}

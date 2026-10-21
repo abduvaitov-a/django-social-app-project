@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Профиль
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <ul class="list-group list-group-action my-4">
+        <li class="list-group-item list-group-item-action"><b>Имя пользователя:</b>{{ user.username }}</li>
+        <li class="list-group-item list-group-item-action"><b>Почта:</b>{{ user.email }}</li>
+        <li class="list-group-item list-group-item-action"><b>Дата регистрации:</b>{{ user.date_joined }}</li>
+        <li class="list-group-item list-group-item-action"><b>Кол-во статей:</b>{{ articles.count }}</li>
+        <li class="list-group-item list-group-item-action"><b>Кол-во просмотров:</b>{{ total_views }}</li>
+        <li class="list-group-item list-group-item-action"><b>Кол-во всех комментариев:</b>{{ total_comments }}</li>
+        <li class="list-group-item list-group-item-action"><b>Кол-во лайков:</b>{{ total_likes }}</li>
+        <li class="list-group-item list-group-item-action"><b>Кол-во дизлайков:</b>{{ total_dislikes }}</li>
+    </ul>
+    <div class="row row-gap-4 mb-4">
+        {% for article in articles %}
+        <div class="col-4">{% include 'components/_card.html' %}</div>
+        {% endfor %}
+    </div>
+    {% include 'components/_pagination.html' %}
+</div>
+{% endblock %}
