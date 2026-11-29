@@ -10,7 +10,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Unfold](https://img.shields.io/badge/Admin-django--unfold-6D28D9)
 
-<img src="docs/screenshots/home.png" alt="Главная страница" width="900">
+<img src="docs/images/home.png" alt="Главная страница" width="900">
 
 </div>
 
@@ -57,8 +57,8 @@
 
 <table>
   <tr>
-    <td width="50%"><b>Главная: слайдер и свежие публикации</b><br><img src="docs/screenshots/home-latest.png" alt="Главная страница"></td>
-    <td width="50%"><b>Лента: фильтры, сортировка, пагинация</b><br><img src="docs/screenshots/news.png" alt="Лента новостей"></td>
+    <td width="50%"><b>Главная: слайдер и свежие публикации</b><br><img src="docs/images/home-latest.png" alt="Главная страница"></td>
+    <td width="50%"><b>Лента: фильтры, сортировка, пагинация</b><br><img src="docs/images/news.png" alt="Лента новостей"></td>
   </tr>
 </table>
 
@@ -66,15 +66,15 @@
 
 <table>
   <tr>
-    <td width="50%"><b>Спорт</b><br><img src="docs/screenshots/category-sport.png" alt="Категория Спорт"></td>
-    <td width="50%"><b>Технологии</b><br><img src="docs/screenshots/category-tech.png" alt="Категория Технологии"></td>
+    <td width="50%"><b>Спорт</b><br><img src="docs/images/category-sport.png" alt="Категория Спорт"></td>
+    <td width="50%"><b>Технологии</b><br><img src="docs/images/category-tech.png" alt="Категория Технологии"></td>
   </tr>
   <tr>
-    <td><b>Мир</b><br><img src="docs/screenshots/category-world.png" alt="Категория Мир"></td>
-    <td><b>Музыка</b><br><img src="docs/screenshots/category-music.png" alt="Категория Музыка"></td>
+    <td><b>Мир</b><br><img src="docs/images/category-world.png" alt="Категория Мир"></td>
+    <td><b>Музыка</b><br><img src="docs/images/category-music.png" alt="Категория Музыка"></td>
   </tr>
   <tr>
-    <td><b>Политика</b><br><img src="docs/screenshots/category-politics.png" alt="Категория Политика"></td>
+    <td><b>Политика</b><br><img src="docs/images/category-politics.png" alt="Категория Политика"></td>
     <td></td>
   </tr>
 </table>
@@ -83,8 +83,8 @@
 
 <table>
   <tr>
-    <td width="50%"><b>Галерея, статистика, лайки и дизлайки</b><br><img src="docs/screenshots/article.png" alt="Страница поста"></td>
-    <td width="50%"><b>Полное описание и комментарии</b><br><img src="docs/screenshots/comments.png" alt="Комментарии"></td>
+    <td width="50%"><b>Галерея, статистика, лайки и дизлайки</b><br><img src="docs/images/article.png" alt="Страница поста"></td>
+    <td width="50%"><b>Полное описание и комментарии</b><br><img src="docs/images/comments.png" alt="Комментарии"></td>
   </tr>
 </table>
 
@@ -92,15 +92,15 @@
 
 <table>
   <tr>
-    <td width="50%"><b>Профиль автора со статистикой</b><br><img src="docs/screenshots/profile.png" alt="Профиль"></td>
-    <td width="50%"><b>Создание поста</b><br><img src="docs/screenshots/create-post.png" alt="Создание поста"></td>
+    <td width="50%"><b>Профиль автора со статистикой</b><br><img src="docs/images/profile.png" alt="Профиль"></td>
+    <td width="50%"><b>Создание поста</b><br><img src="docs/images/create-post.png" alt="Создание поста"></td>
   </tr>
   <tr>
-    <td><b>Вход</b><br><img src="docs/screenshots/login.png" alt="Вход"></td>
-    <td><b>Регистрация</b><br><img src="docs/screenshots/registration.png" alt="Регистрация"></td>
+    <td><b>Вход</b><br><img src="docs/images/login.png" alt="Вход"></td>
+    <td><b>Регистрация</b><br><img src="docs/images/registration.png" alt="Регистрация"></td>
   </tr>
   <tr>
-    <td colspan="2"><b>Админ-панель на django-unfold: редактирование категории и автора прямо в списке</b><br><img src="docs/screenshots/admin.png" alt="Админ-панель"></td>
+    <td colspan="2"><b>Админ-панель на django-unfold: редактирование категории и автора прямо в списке</b><br><img src="docs/images/admin.png" alt="Админ-панель"></td>
   </tr>
 </table>
 
@@ -197,7 +197,7 @@ python manage.py runserver
 ```
 django-social-app-project/
 ├── requirements.txt
-├── docs/screenshots/          # скриншоты для README
+├── docs/images/          # скриншоты для README
 └── project/
     ├── manage.py
     ├── project/               # настройки, корневой urls.py
