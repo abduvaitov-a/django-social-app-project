@@ -2,10 +2,10 @@
  * Небольшой JavaScript сайта (без фреймворков).
  * 1. Переключение светлой/тёмной темы
  * 2. Всплывающие уведомления (toast)
- * 3. AJAX-формы: лайки, подписки, комментарии — без перезагрузки страницы
+ * 3. AJAX-формы: лайки, подписки, комментарии - без перезагрузки страницы
  * 4. Кнопка «Поделиться» и превью картинки при загрузке
  *
- * Все AJAX-формы — это обычные <form method="post">. Если JS отключён,
+ * Все AJAX-формы - это обычные <form method="post">. Если JS отключён,
  * они отправятся как обычно и сервер сделает redirect. JS лишь перехватывает отправку.
  */
 
@@ -40,7 +40,7 @@ function showToast(text, type = 'success') {
     toast.addEventListener('hidden.bs.toast', () => toast.remove());
 }
 
-// Сообщения Django (messages) уже лежат на странице — просто показываем их
+// Сообщения Django (messages) уже лежат на странице - просто показываем их
 document.querySelectorAll('.toast[data-auto]').forEach(el => new bootstrap.Toast(el, {delay: 4000}).show());
 
 
@@ -112,7 +112,7 @@ const ajaxHandlers = {
 document.addEventListener('submit', async event => {
     const form = event.target;
     const handler = ajaxHandlers[form.dataset.ajax];
-    if (!handler) return;  // обычная форма — пусть отправляется как есть
+    if (!handler) return;  // обычная форма - пусть отправляется как есть
 
     event.preventDefault();
     if (form.dataset.confirm && !confirm(form.dataset.confirm)) return;

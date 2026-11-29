@@ -1,6 +1,6 @@
 """
 Тесты приложения main. Запуск:  python manage.py test
-Каждый тест работает с отдельной пустой тестовой базой — реальные данные не трогаются.
+Каждый тест работает с отдельной пустой тестовой базой - реальные данные не трогаются.
 """
 from django.contrib.auth.models import User
 from django.test import TestCase

@@ -17,7 +17,7 @@ from .models import Article, ArticleComment, ArticleImage, ArticleViews, Categor
 ARTICLES_PER_PAGE = 9
 
 # Варианты сортировки: значение из URL (?sort=...) -> (поле для order_by, подпись на сайте).
-# Принимаем только значения из этого словаря — иначе любой мог бы передать ?sort=что-угодно и уронить сайт.
+# Принимаем только значения из этого словаря - иначе любой мог бы передать ?sort=что-угодно и уронить сайт.
 SORT_OPTIONS = {
     'new': ('-created_at', 'Сначала новые'),
     'old': ('created_at', 'Сначала старые'),
@@ -35,9 +35,9 @@ def is_ajax(request):
 def articles_with_counts(queryset=None):
     """
     Базовый запрос для списков статей.
-    select_related — подтягивает категорию и автора одним JOIN, без лишних запросов на каждую карточку.
-    annotate — считает лайки и комментарии прямо в SQL.
-    order_by — явная сортировка (в запросах с GROUP BY Django не применяет Meta.ordering).
+    select_related - подтягивает категорию и автора одним JOIN, без лишних запросов на каждую карточку.
+    annotate - считает лайки и комментарии прямо в SQL.
+    order_by - явная сортировка (в запросах с GROUP BY Django не применяет Meta.ordering).
     """
     if queryset is None:
         queryset = Article.objects.all()
@@ -169,7 +169,7 @@ def create_post(request):
         form = ArticleForm(data=request.POST, files=request.FILES)
         if form.is_valid():
             article = form.save(commit=False)
-            article.user = request.user  # автор — текущий пользователь, а не значение из формы
+            article.user = request.user  # автор - текущий пользователь, а не значение из формы
             article.save()
             save_gallery(article, form.cleaned_data['gallery'])
             messages.success(request, 'Пост опубликован!')
@@ -180,7 +180,7 @@ def create_post(request):
 
 
 class AuthorRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
-    """Пускает только автора поста. Остальным — 403 Forbidden."""
+    """Пускает только автора поста. Остальным - 403 Forbidden."""
 
     def test_func(self):
         return self.get_object().user == self.request.user
@@ -208,7 +208,7 @@ class ArticleDeleteView(AuthorRequiredMixin, DeleteView):
         return super().form_valid(form)
 
 
-# ---------- Действия (лайки, комментарии) — работают и через AJAX, и без JS ----------
+# ---------- Действия (лайки, комментарии) - работают и через AJAX, и без JS ----------
 
 @require_POST
 @login_required
@@ -250,7 +250,7 @@ def add_comment(request, article_id):
     comment.save()
 
     if is_ajax(request):
-        # Возвращаем готовый HTML комментария — JS просто вставит его на страницу
+        # Возвращаем готовый HTML комментария - JS просто вставит его на страницу
         html = render_to_string('main/components/_comment.html', {'comment': comment, 'article': article, 'is_new': True},
                                 request=request)
         return JsonResponse({'html': html, 'count': article.comments.count()})

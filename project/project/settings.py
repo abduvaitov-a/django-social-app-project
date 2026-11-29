@@ -2,7 +2,7 @@
 Настройки проекта.
 
 Секретные и зависящие от окружения значения (SECRET_KEY, DEBUG, ALLOWED_HOSTS)
-читаются из файла .env в корне репозитория — см. .env.example.
+читаются из файла .env в корне репозитория - см. .env.example.
 """
 from pathlib import Path
 
@@ -85,7 +85,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
 ]
 
-# Куда отправлять неавторизованного пользователя и куда — после входа/выхода
+# Куда отправлять неавторизованного пользователя и куда - после входа/выхода
 LOGIN_URL = 'login-page'
 LOGIN_REDIRECT_URL = 'home-page'
 LOGOUT_REDIRECT_URL = 'home-page'

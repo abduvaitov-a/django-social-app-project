@@ -29,7 +29,7 @@ class Article(models.Model):
     category = models.ForeignKey(Category, on_delete=models.CASCADE, verbose_name='Категория',
                                  related_name='articles')
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name='Автор', related_name='articles')
-    # Кто поставил лайк / дизлайк. ManyToMany: один пользователь — много статей, одна статья — много пользователей
+    # Кто поставил лайк / дизлайк. ManyToMany: один пользователь - много статей, одна статья - много пользователей
     liked_by = models.ManyToManyField(User, related_name='liked_articles', blank=True, verbose_name='Лайки')
     disliked_by = models.ManyToManyField(User, related_name='disliked_articles', blank=True,
                                          verbose_name='Дизлайки')

@@ -7,6 +7,6 @@ from .models import Profile
 
 @receiver(post_save, sender=User)
 def create_profile(sender, instance, created, **kwargs):
-    """Как только создан новый пользователь — создаём ему пустой профиль."""
+    """Как только создан новый пользователь - создаём ему пустой профиль."""
     if created:
         Profile.objects.create(user=instance)

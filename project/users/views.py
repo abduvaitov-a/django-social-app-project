@@ -24,7 +24,7 @@ def login_page(request):
         login(request, user)
         messages.success(request, f'С возвращением, {user.first_name or user.username}!')
 
-        # Если пользователя отправили на вход с другой страницы (?next=/news/create/) — вернём его туда.
+        # Если пользователя отправили на вход с другой страницы (?next=/news/create/) - вернём его туда.
         # Проверяем, что ссылка ведёт на наш сайт, а не на чужой (защита от open redirect).
         next_url = request.GET.get('next')
         if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
@@ -58,7 +58,7 @@ def user_logout(request):
 
 @login_required
 def profile_page(request):
-    """«Мой профиль» — это публичная страница текущего пользователя."""
+    """«Мой профиль» - это публичная страница текущего пользователя."""
     return redirect('author-page', username=request.user.username)
 
 
@@ -69,7 +69,7 @@ def author_page(request, username):
     stats = {
         'articles': articles.count(),
         'views': articles.aggregate(total=Sum('views_quantity'))['total'] or 0,
-        # liked_by.through — служебная таблица связи «статья ↔ пользователь, который лайкнул»
+        # liked_by.through - служебная таблица связи «статья ↔ пользователь, который лайкнул»
         'likes': Article.liked_by.through.objects.filter(article__user=author).count(),
         'comments': ArticleComment.objects.filter(article__user=author).count(),
         'followers': author.followers.count(),
@@ -112,7 +112,7 @@ def toggle_follow(request, username):
 
     follow, created = Follow.objects.get_or_create(follower=request.user, author=author)
     if not created:
-        follow.delete()  # уже был подписан — отписываемся
+        follow.delete()  # уже был подписан - отписываемся
 
     if is_ajax(request):
         return JsonResponse({'following': created, 'followers': author.followers.count()})

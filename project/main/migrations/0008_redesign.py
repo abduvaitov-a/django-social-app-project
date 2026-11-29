@@ -3,7 +3,7 @@
 - лайки/дизлайки теперь хранятся прямо в Article (ManyToMany liked_by / disliked_by),
   старые модели Like и Dislike удаляются, а их данные переносятся;
 - слайдер HomeSlider убран (на главной теперь главная новость);
-- у категории появился цвет, у комментария — дата.
+- у категории появился цвет, у комментария - дата.
 """
 import django.db.models.deletion
 import django.utils.timezone

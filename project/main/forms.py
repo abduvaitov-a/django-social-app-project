@@ -18,7 +18,7 @@ class ArticleCommentForm(forms.ModelForm):
 
 
 class MultipleFileInput(forms.ClearableFileInput):
-    """Стандартный FileInput умеет принимать только один файл — разрешаем несколько."""
+    """Стандартный FileInput умеет принимать только один файл - разрешаем несколько."""
     allow_multiple_selected = True
 
 
@@ -49,7 +49,7 @@ class ArticleForm(forms.ModelForm):
                                            'placeholder': 'Заголовок поста'}),
             'category': forms.Select(attrs={'class': 'form-select'}),
             'short_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3,
-                                                       'placeholder': 'Пара предложений — увидят в карточке'}),
+                                                       'placeholder': 'Пара предложений - увидят в карточке'}),
             'full_description': forms.Textarea(attrs={'class': 'form-control', 'rows': 10,
                                                       'placeholder': 'Полный текст поста'}),
             'preview': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
