@@ -1,29 +1,31 @@
-<div class="card">
-  {% if article.preview %}
-  <img src="{{ article.preview.url }}" class="card-img-top" alt="..." style="height: 200px;">
-  {% else %}
-  <img src="https://stilsoft.ru/images/catalog/noup.png" class="card-img-top" alt="..." style="height: 200px;">
-  {% endif %}
+{# Карточка статьи. Ожидает переменную article (с аннотациями likes_count и comments_count) #}
+{% load humanize %}
+<article class="article-card">
+    <a href="{{ article.get_absolute_url }}" class="cover">
+        {% if article.preview %}
+        <img src="{{ article.preview.url }}" alt="{{ article.name }}" loading="lazy">
+        {% else %}
+        <span class="cover-placeholder"><i class="bi bi-newspaper"></i></span>
+        {% endif %}
+        <span class="badge-cat solid" style="--cat: {{ article.category.color }}">{{ article.category.name }}</span>
+    </a>
+    <div class="card-body">
+        <h3 class="title clamp-2"><a href="{{ article.get_absolute_url }}">{{ article.name }}</a></h3>
+        <p class="excerpt clamp-3">{{ article.short_description }}</p>
 
-  <div class="card-body">
-    <h5 class="card-title">{{ article.name }}</h5>
-    <p class="card-text">{{ article.short_description }}</p>
-  </div>
-  <ul class="list-group list-group-flush">
-    <li class="list-group-item">
-      <b>Кол-во просмотров: </b>{{ article.views_quantity }}
-    </li>
-    <li class="list-group-item">
-      <b>Категория: </b>{{ article.category.name }}
-    </li>
-    <li class="list-group-item">
-      <b>Автор: </b>{{ article.user }}
-    </li>
-    <li class="list-group-item">
-      <b>Создано в: </b>{{ article.created_at }}
-    </li>
-  </ul>
-  <div class="card-body">
-    <a href="{% url 'news-detail' article.id %}" class="card-link">Детальнее</a>
-  </div>
-</div>
+        <div class="card-footer-row">
+            <a href="{% url 'author-page' article.user.username %}" class="meta">
+                {% include 'components/_avatar.html' with u=article.user size=30 %}
+                <span>
+                    <span class="author d-block lh-sm">{{ article.user.get_full_name|default:article.user.username }}</span>
+                    <small>{{ article.created_at|naturaltime }}</small>
+                </span>
+            </a>
+            <div class="stats">
+                <span title="Просмотры"><i class="bi bi-eye"></i>{{ article.views_quantity|intcomma }}</span>
+                <span title="Лайки"><i class="bi bi-heart"></i>{{ article.likes_count }}</span>
+                <span title="Комментарии"><i class="bi bi-chat"></i>{{ article.comments_count }}</span>
+            </div>
+        </div>
+    </div>
+</article>

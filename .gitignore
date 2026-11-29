@@ -6,3 +6,7 @@ __pycache__/
 *.pyc
 .idea/
 .vscode/
+# загруженные пользователями файлы не храним в git (кроме фото для демо-контента)
+project/media/*
+!project/media/demo/
+project/staticfiles/

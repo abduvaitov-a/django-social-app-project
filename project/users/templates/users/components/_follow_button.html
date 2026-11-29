@@ -1,0 +1,13 @@
+{# Кнопка подписки на автора. Параметры: author, is_following #}
+{% if user.is_authenticated and user != author %}
+<form method="post" action="{% url 'toggle-follow' author.username %}" data-ajax="follow">
+    {% csrf_token %}
+    {% if is_following %}
+    <button class="btn btn-outline-secondary text-nowrap"><i class="bi bi-check2"></i> Вы подписаны</button>
+    {% else %}
+    <button class="btn btn-primary text-nowrap"><i class="bi bi-plus-lg"></i> Подписаться</button>
+    {% endif %}
+</form>
+{% elif not user.is_authenticated %}
+<a href="{% url 'login-page' %}?next={{ request.path }}" class="btn btn-primary text-nowrap"><i class="bi bi-plus-lg"></i> Подписаться</a>
+{% endif %}

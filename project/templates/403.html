@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Нет доступа{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="display-1 fw-bold" style="background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent">403</div>
+    <h1 class="h3 mb-3">Нет доступа</h1>
+    <p class="text-muted-2 mb-4">Редактировать и удалять пост может только его автор.</p>
+    <a href="{% url 'home-page' %}" class="btn btn-primary">На главную</a>
+</div>
+{% endblock %}

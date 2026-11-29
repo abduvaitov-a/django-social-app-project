@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Настройки профиля{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 900px">
+    <h1 class="mb-4">Настройки профиля</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="surface p-4 text-center">
+                    <div id="avatar-preview" class="mx-auto mb-3" style="width: 140px; height: 140px; border-radius: 50%; overflow: hidden">
+                        {% include 'components/_avatar.html' with u=user size=140 %}
+                    </div>
+                    <label class="form-label" for="{{ profile_form.avatar.id_for_label }}">Аватар</label>
+                    <input type="file" name="avatar" id="{{ profile_form.avatar.id_for_label }}" class="form-control"
+                           accept="image/*" data-preview-target="#avatar-preview">
+                    {% if user.profile.avatar %}
+                    <div class="form-check mt-2 text-start">
+                        <input class="form-check-input" type="checkbox" name="avatar-clear" id="avatar-clear">
+                        <label class="form-check-label small" for="avatar-clear">Удалить текущее фото</label>
+                    </div>
+                    {% endif %}
+                    {% for error in profile_form.avatar.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="surface p-4">
+                    {% for field in user_form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                    {% endfor %}
+                    <div class="mb-4">
+                        <label for="{{ profile_form.bio.id_for_label }}" class="form-label">{{ profile_form.bio.label }}</label>
+                        {{ profile_form.bio }}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Сохранить</button>
+                        <a href="{% url 'profile-page' %}" class="btn btn-outline-secondary">Отмена</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

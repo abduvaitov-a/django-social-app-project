@@ -1,68 +1,98 @@
-<!--jinja 2-->
 {% extends 'base.html' %}
+{% load humanize %}
 
-{% block title %}
-Главная страница
-{% endblock %}
+{% block title %}Главная{% endblock %}
 
 {% block content %}
+<div class="container py-4">
+    {% if featured %}
+    {# ---------- Главная новость + ещё 4 справа ---------- #}
+    <section class="row g-4 mb-5">
+        <div class="col-lg-7">
+            <a href="{{ featured.get_absolute_url }}" class="hero">
+                {% if featured.preview %}<img src="{{ featured.preview.url }}" alt="{{ featured.name }}">{% endif %}
+                <div class="hero-content">
+                    <span class="badge-cat solid" style="--cat: {{ featured.category.color }}">{{ featured.category.name }}</span>
+                    <h1>{{ featured.name }}</h1>
+                    <p class="clamp-2 d-none d-md-block">{{ featured.short_description }}</p>
+                    <div class="meta">
+                        {% include 'components/_avatar.html' with u=featured.user size=32 %}
+                        <span class="author">{{ featured.user.get_full_name|default:featured.user.username }}</span>
+                        <span>·</span>
+                        <span>{{ featured.created_at|naturaltime }}</span>
+                        <span>·</span>
+                        <span><i class="bi bi-clock me-1"></i>{{ featured.reading_time }} мин</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        <div class="col-lg-5">
+            <div class="top-stories">
+                {% for article in top_stories %}
+                <a href="{{ article.get_absolute_url }}" class="mini-article surface">
+                    {% if article.preview %}<img src="{{ article.preview.url }}" alt="">{% else %}<span class="cover-placeholder"><i class="bi bi-newspaper"></i></span>{% endif %}
+                    <div>
+                        <span class="badge-cat" style="--cat: {{ article.category.color }}">{{ article.category.name }}</span>
+                        <p class="title clamp-2">{{ article.name }}</p>
+                        <small class="text-muted-2">{{ article.created_at|naturaltime }} · <i class="bi bi-eye"></i> {{ article.views_quantity }}</small>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
 
+    <div class="row g-5">
+        {# ---------- Свежие публикации ---------- #}
+        <section class="col-lg-8">
+            <div class="section-title">
+                <h2>Свежие публикации</h2>
+                <a href="{% url 'news-page' %}" class="btn btn-sm btn-outline-secondary">Все новости <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row g-4">
+                {% for article in fresh_articles %}
+                <div class="col-md-6">{% include 'components/_card.html' %}</div>
+                {% endfor %}
+            </div>
+        </section>
 
-<div class="container">
-    <section class="my-5">
-        <div id="carouselExample" class="carousel slide">
-            <div class="carousel-inner">
-                {% for item in photos %}
-                <div class="carousel-item {% if forloop.first %}active{% endif %}">
-                    <img src="{{ item.image.url }}" class="d-block w-100" alt="...">
+        {# ---------- Боковая колонка ---------- #}
+        <aside class="col-lg-4">
+            <div class="surface p-4 mb-4">
+                <div class="section-title mb-2"><h2 class="h5">Популярное</h2></div>
+                {% for article in popular_articles %}
+                <div class="popular-item">
+                    <span class="num">{{ forloop.counter|stringformat:'02d' }}</span>
+                    <div>
+                        <a href="{{ article.get_absolute_url }}" class="clamp-2">{{ article.name }}</a>
+                        <small class="text-muted-2"><i class="bi bi-eye"></i> {{ article.views_quantity|intcomma }} просмотров</small>
+                    </div>
                 </div>
                 {% endfor %}
             </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
-                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
-                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                <span class="visually-hidden">Next</span>
-            </button>
-        </div>
-    </section>
 
-    <!--    <ul>  &lt;!&ndash;отобразить данные о категориях в этом списке&ndash;&gt;-->
-    <!--        {% for category in categories %}-->
-    <!--        <li>-->
-    <!--            <p>ID: {{ category.id }}</p>-->
-    <!--            <p>NAME: {{ category.name }}</p>-->
-    <!--        </li>-->
-    <!--        {% endfor %}-->
-    <!--    </ul>-->
+            <div class="surface p-4 mb-4">
+                <div class="section-title mb-3"><h2 class="h5">Категории</h2></div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for category in nav_categories %}
+                    <a href="{{ category.get_absolute_url }}" class="chip" style="--cat: {{ category.color }}">
+                        {{ category.name }}<span class="count">{{ category.articles_count }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
 
-    <section class="mb-5">
-        <div class="mb-4 d-flex justify-content-between align-items-center">
-            <h4>Недавно добавленные статьи</h4>
-            <a href="{% url 'news-page' %}" class="btn btn-outline-primary">Детальнее</a>
-        </div>
-
-        <div class="row">
-            {% for article in recently_added_articles %}
-            <div class="col-3">{% include 'components/_card.html' %}</div>
-            {% endfor %}
-
-        </div>
-    </section>
-
-    <section class="mb-5">
-        <div class="mb-4 d-flex justify-content-between align-items-center">
-            <h4>Самые просматриваемые статьи</h4>
-            <a href="{% url 'news-page' %}" class="btn btn-outline-primary">Детальнее</a>
-        </div>
-
-        <div class="row">
-            {% for article in most_viewed_articles %}
-            <div class="col-3">{% include 'components/_card.html' %}</div>
-            {% endfor %}
-        </div>
-    </section>
+            {% if not user.is_authenticated %}
+            <div class="cta">
+                <h3 class="h4">Пишите вместе с нами</h3>
+                <p class="opacity-75">Публикуйте статьи, собирайте лайки и подписчиков.</p>
+                <a href="{% url 'registration-page' %}" class="btn btn-light fw-bold">Создать аккаунт</a>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+    {% else %}
+    {% include 'components/_empty.html' with icon='newspaper' title='Новостей пока нет' text='Создайте первый пост или запустите python manage.py seed_demo' %}
+    {% endif %}
 </div>
 {% endblock %}

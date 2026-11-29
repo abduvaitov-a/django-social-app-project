@@ -1,0 +1,6 @@
+{# Аватар пользователя. Параметры: u — пользователь, size — размер в px. Если фото нет — первая буква имени #}
+{% if u.profile.avatar %}
+<img src="{{ u.profile.avatar.url }}" alt="{{ u.username }}" class="avatar" style="--size: {{ size|default:36 }}px">
+{% else %}
+<span class="avatar" style="--size: {{ size|default:36 }}px">{{ u.first_name|default:u.username|first }}</span>
+{% endif %}

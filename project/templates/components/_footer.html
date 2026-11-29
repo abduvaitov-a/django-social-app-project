@@ -1,0 +1,48 @@
+{% now 'Y' as current_year %}
+<footer class="site-footer mt-5">
+    <div class="container py-5">
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <a class="brand mb-3" href="{% url 'home-page' %}">
+                    <span class="brand-logo"><i class="bi bi-activity"></i></span> Пульс
+                </a>
+                <p class="mb-0" style="max-width: 380px">
+                    Новостная платформа, где каждый может публиковать статьи, обсуждать их и подписываться на любимых авторов.
+                </p>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h6 class="text-body fw-bold mb-3">Категории</h6>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    {% for category in nav_categories|slice:':6' %}
+                    <li><a href="{{ category.get_absolute_url }}">{{ category.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6 class="text-body fw-bold mb-3">Разделы</h6>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    <li><a href="{% url 'news-page' %}">Все новости</a></li>
+                    <li><a href="{% url 'news-page' %}?sort=popular">Популярное</a></li>
+                    <li><a href="{% url 'about-page' %}">О проекте</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2">
+                <h6 class="text-body fw-bold mb-3">Аккаунт</h6>
+                <ul class="list-unstyled d-grid gap-2 mb-0">
+                    {% if user.is_authenticated %}
+                    <li><a href="{% url 'profile-page' %}">Профиль</a></li>
+                    <li><a href="{% url 'create-post' %}">Написать пост</a></li>
+                    {% else %}
+                    <li><a href="{% url 'login-page' %}">Войти</a></li>
+                    <li><a href="{% url 'registration-page' %}">Регистрация</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="d-flex flex-wrap justify-content-between gap-2 small">
+            <span>© {{ current_year }} Пульс. Учебный проект на Django.</span>
+            <span>Python · Django · Bootstrap</span>
+        </div>
+    </div>
+</footer>

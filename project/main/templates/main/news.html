@@ -1,44 +1,41 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Страница новостей
-{% endblock %}
-
+{% block title %}{% if current_category %}{{ current_category.name }}{% else %}Все новости{% endif %}{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <div class="row mb-4">
-        <div class="col-2">
-            <!--request-->
-            <div class="list-group mb-4">  <!--query param ?category_id=1-->
-                <a href="{% url 'news-page' %}" class="list-group-item list-group-item-action">Показать всё</a>
-                {% for category in categories %}
-                <a href="?category_id={{category.id}}"
-                   class="list-group-item list-group-item-action {% if category.id|slugify == request.GET.category_id|slugify %}active{% endif %}">
-                    {{ category.name }}</a>
-                {% endfor %}
-            </div>
-            <pre>{{ request.GET.order }}</pre>
-            <div class="list-group">
-                <a href="?order={% if request.GET.order == 'name' %}-name{% else %}name{% endif %}"
-                   class="list-group-item list-group-item-action">  <!--?order=-name-->
-                    По названию
-                </a>
-                <a href="?order={% if request.GET.order == 'views_quantity' %}-views_quantity{% else %}views_quantity{% endif %}"
-                   class="list-group-item list-group-item-action">По просмотрам</a>
-                <a href="?order={% if request.GET.order == 'created_at' %}-created_at{% else %}created_at{% endif %}"
-                   class="list-group-item list-group-item-action">Новинки</a>
-            </div>
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            {% if current_category %}
+            <span class="badge-cat mb-2" style="--cat: {{ current_category.color }}">Категория</span>
+            <h1 class="mb-1">{{ current_category.name }}</h1>
+            {% else %}
+            <h1 class="mb-1">Все новости</h1>
+            {% endif %}
+            <p class="text-muted-2 mb-0">Найдено публикаций: {{ articles.paginator.count }}</p>
         </div>
-        <div class="col-10">
-            <div class="row row-gap-4 mb-4">
-                {% for article in articles %}
-                <div class="col-4">{% include 'components/_card.html' %}</div>
+
+        {# Сортировка: обычная форма GET, сохраняем выбранную категорию в скрытом поле #}
+        <form method="get" class="d-flex align-items-center gap-2">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category.pk }}">{% endif %}
+            <label for="sort" class="text-muted-2 small text-nowrap"><i class="bi bi-sort-down"></i> Сортировка</label>
+            <select name="sort" id="sort" class="form-select w-auto" onchange="this.form.submit()">
+                {% for key, label in sort_options.items %}
+                <option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>
                 {% endfor %}
-            </div>
-            {% include 'components/_pagination.html' %}
-        </div>
+            </select>
+        </form>
     </div>
 
+    {% if articles %}
+    <div class="row g-4">
+        {% for article in articles %}
+        <div class="col-md-6 col-lg-4">{% include 'components/_card.html' %}</div>
+        {% endfor %}
+    </div>
+    {% include 'components/_pagination.html' %}
+    {% else %}
+    {% include 'components/_empty.html' with icon='journal-x' title='В этой категории пока пусто' text='Станьте первым, кто напишет сюда пост!' %}
+    {% endif %}
 </div>
 {% endblock %}

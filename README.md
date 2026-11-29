@@ -1,16 +1,17 @@
 <div align="center">
 
-# DjangoSocialApp
+# Пульс — новостная платформа на Django
 
-**Новостная социальная платформа на Django:** публикации с фотогалереями, комментарии, лайки и дизлайки, подсчёт уникальных просмотров и личный кабинет автора со статистикой.
+**Социальная новостная платформа:** авторы публикуют статьи с фотогалереями, читатели ставят лайки, комментируют и подписываются на авторов. Лайки, подписки и комментарии работают без перезагрузки страницы. Есть тёмная тема и адаптивная вёрстка.
 
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.2-092E20?logo=django&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-fetch%20API-F7DF1E?logo=javascript&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
-![Unfold](https://img.shields.io/badge/Admin-django--unfold-6D28D9)
+![Tests](https://img.shields.io/badge/tests-31%20passed-16a34a)
 
-<img src="docs/images/home.png" alt="Главная страница" width="900">
+<img src="docs/images/home.jpg" alt="Главная страница" width="900">
 
 </div>
 
@@ -21,44 +22,68 @@
 - [Возможности](#возможности)
 - [Скриншоты](#скриншоты)
 - [Технологии](#технологии)
-- [Модель данных](#модель-данных)
 - [Быстрый старт](#быстрый-старт)
+- [Как это устроено](#как-это-устроено)
+- [Модель данных](#модель-данных)
 - [Маршруты](#маршруты)
+- [Тесты](#тесты)
 - [Структура проекта](#структура-проекта)
 
 ## Возможности
 
-### Публикации
-- **CRUD постов:** создание, редактирование и удаление (`UpdateView` / `DeleteView`).
-- **Обложка и галерея:** у поста есть превью и сколько угодно дополнительных фото; на странице поста они собраны в слайдер Swiper с миниатюрами.
-- **Категории:** у каждого поста одна категория, по ней можно фильтровать ленту.
+**Публикации**
+- Создание, редактирование и удаление постов с обложкой и фотогалереей; несколько фото можно загрузить за раз.
+- Редактировать и удалять пост может только его автор, остальные получают 403.
+- 8 категорий с цветными бейджами. Цвет категории задаётся в админке.
+- Время чтения, уникальные просмотры (каждый пользователь засчитывается один раз), блок «Ещё в этой категории».
 
-### Лента и поиск
-- **Главная страница:** блоки «Недавно добавленные» и «Самые просматриваемые», плюс слайдер, который наполняется из админки.
-- **Лента новостей:** фильтр по категории, сортировка (по названию, просмотрам, дате) и пагинация по 15 постов.
-- **Полнотекстовый поиск** по названию, краткому и полному описанию (`Q`-объекты, `icontains`).
+**Лента и поиск**
+- Главная страница: главная новость, топ-4, свежие публикации, «Популярное» и облако категорий.
+- Лента с фильтром по категории, пятью вариантами сортировки и пагинацией, которая не сбрасывает фильтры.
+- Поиск по заголовку и тексту с подсчётом результатов.
 
-### Взаимодействие
-- **Комментарии** к постам.
-- **Лайки и дизлайки:** повторное нажатие снимает голос, а лайк и дизлайк от одного пользователя взаимоисключающие.
-- **Уникальные просмотры:** каждый авторизованный пользователь засчитывается один раз (модель `ArticleViews`).
+**Социальные функции**
+- Лайки и дизлайки взаимоисключающие, повторное нажатие снимает голос. Работают через AJAX.
+- Комментарии добавляются и удаляются без перезагрузки. Удалить комментарий может его автор или автор поста.
+- Подписки на авторов и персональная лента «Подписки».
 
-### Пользователи
-- Регистрация, вход и выход.
-- **Профиль автора:** его посты и сводная статистика — просмотры, комментарии, лайки, дизлайки.
-- Страница профиля закрыта для гостей (`@login_required`).
+**Пользователи**
+- Регистрация с автоматическим входом, вход с возвратом на исходную страницу (`?next=`), выход через POST.
+- Публичная страница автора `/users/<username>/`: аватар, био и статистика (посты, просмотры, лайки, комментарии, подписчики).
+- Редактирование профиля: имя, почта, аватар и био. Если аватара нет, показывается первая буква имени.
 
-### Админ-панель
-- Современный интерфейс на **django-unfold** для управления постами, категориями, комментариями, фото слайдера и пользователями.
+**Интерфейс**
+- Собственный дизайн поверх Bootstrap 5, светлая и тёмная тема (выбор сохраняется в `localStorage`).
+- Адаптивная вёрстка, всплывающие уведомления, страницы 403 и 404.
+- Админка на **django-unfold**: поиск, фильтры, редактирование прямо в списке.
 
 ## Скриншоты
 
-### Главная и лента
+<table>
+  <tr>
+    <td width="50%"><b>Главная: тёмная тема</b><br><img src="docs/images/home-dark.jpg" alt="Тёмная тема"></td>
+    <td width="50%"><b>Свежие публикации и «Популярное»</b><br><img src="docs/images/home-fresh.jpg" alt="Свежие публикации"></td>
+  </tr>
+  <tr>
+    <td><b>Лента: категории и сортировка</b><br><img src="docs/images/news.jpg" alt="Лента новостей"></td>
+    <td><b>Поиск</b><br><img src="docs/images/search.jpg" alt="Поиск"></td>
+  </tr>
+</table>
+
+### Мобильная версия
+
+<img src="docs/images/mobile.jpg" alt="Мобильная версия">
+
+### Пост
 
 <table>
   <tr>
-    <td width="50%"><b>Главная: слайдер и свежие публикации</b><br><img src="docs/images/home-latest.png" alt="Главная страница"></td>
-    <td width="50%"><b>Лента: фильтры, сортировка, пагинация</b><br><img src="docs/images/news.png" alt="Лента новостей"></td>
+    <td width="50%"><b>Шапка поста, лайки и «Поделиться»</b><br><img src="docs/images/article.jpg" alt="Страница поста"></td>
+    <td width="50%"><b>Фотогалерея и блок автора с подпиской</b><br><img src="docs/images/gallery.jpg" alt="Галерея"></td>
+  </tr>
+  <tr>
+    <td><b>Комментарии (AJAX) и похожие статьи</b><br><img src="docs/images/comments.jpg" alt="Комментарии"></td>
+    <td><b>Создание поста: превью обложки и галерея</b><br><img src="docs/images/create-post.jpg" alt="Создание поста"></td>
   </tr>
 </table>
 
@@ -66,41 +91,41 @@
 
 <table>
   <tr>
-    <td width="50%"><b>Спорт</b><br><img src="docs/images/category-sport.png" alt="Категория Спорт"></td>
-    <td width="50%"><b>Технологии</b><br><img src="docs/images/category-tech.png" alt="Категория Технологии"></td>
+    <td width="50%"><b>Спорт</b><br><img src="docs/images/category-sport.jpg" alt="Спорт"></td>
+    <td width="50%"><b>Технологии</b><br><img src="docs/images/category-tech.jpg" alt="Технологии"></td>
   </tr>
   <tr>
-    <td><b>Мир</b><br><img src="docs/images/category-world.png" alt="Категория Мир"></td>
-    <td><b>Музыка</b><br><img src="docs/images/category-music.png" alt="Категория Музыка"></td>
+    <td><b>Наука</b><br><img src="docs/images/category-science.jpg" alt="Наука"></td>
+    <td><b>Здоровье</b><br><img src="docs/images/category-health.jpg" alt="Здоровье"></td>
   </tr>
   <tr>
-    <td><b>Политика</b><br><img src="docs/images/category-politics.png" alt="Категория Политика"></td>
-    <td></td>
+    <td><b>Мир</b><br><img src="docs/images/category-world.jpg" alt="Мир"></td>
+    <td><b>Музыка</b><br><img src="docs/images/category-music.jpg" alt="Музыка"></td>
   </tr>
-</table>
-
-### Пост
-
-<table>
   <tr>
-    <td width="50%"><b>Галерея, статистика, лайки и дизлайки</b><br><img src="docs/images/article.png" alt="Страница поста"></td>
-    <td width="50%"><b>Полное описание и комментарии</b><br><img src="docs/images/comments.png" alt="Комментарии"></td>
+    <td><b>Политика</b><br><img src="docs/images/category-politics.jpg" alt="Политика"></td>
+    <td><b>Экономика</b><br><img src="docs/images/category-economy.jpg" alt="Экономика"></td>
   </tr>
 </table>
 
-### Пользователь и админка
+### Пользователи
 
 <table>
   <tr>
-    <td width="50%"><b>Профиль автора со статистикой</b><br><img src="docs/images/profile.png" alt="Профиль"></td>
-    <td width="50%"><b>Создание поста</b><br><img src="docs/images/create-post.png" alt="Создание поста"></td>
+    <td width="50%"><b>Профиль автора со статистикой</b><br><img src="docs/images/profile.jpg" alt="Профиль"></td>
+    <td width="50%"><b>Профиль в тёмной теме</b><br><img src="docs/images/profile-dark.jpg" alt="Профиль, тёмная тема"></td>
   </tr>
   <tr>
-    <td><b>Вход</b><br><img src="docs/images/login.png" alt="Вход"></td>
-    <td><b>Регистрация</b><br><img src="docs/images/registration.png" alt="Регистрация"></td>
+    <td><b>Лента подписок</b><br><img src="docs/images/feed.jpg" alt="Лента подписок"></td>
+    <td><b>Настройки профиля</b><br><img src="docs/images/edit-profile.jpg" alt="Настройки профиля"></td>
   </tr>
   <tr>
-    <td colspan="2"><b>Админ-панель на django-unfold: редактирование категории и автора прямо в списке</b><br><img src="docs/images/admin.png" alt="Админ-панель"></td>
+    <td><b>Вход</b><br><img src="docs/images/login.jpg" alt="Вход"></td>
+    <td><b>Регистрация</b><br><img src="docs/images/registration.jpg" alt="Регистрация"></td>
+  </tr>
+  <tr>
+    <td><b>О проекте</b><br><img src="docs/images/about.jpg" alt="О проекте"></td>
+    <td><b>Админ-панель (django-unfold)</b><br><img src="docs/images/admin.jpg" alt="Админка"></td>
   </tr>
 </table>
 
@@ -108,39 +133,12 @@
 
 | Слой | Что используется |
 |---|---|
-| Backend | Python 3.14, Django 5.2 (FBV и CBV, ModelForm, ORM, Paginator) |
+| Backend | Python 3.14, Django 5.2: FBV и CBV, ModelForm, ORM (`select_related`, `annotate`, `aggregate`), сигналы, миграции данных |
 | База данных | SQLite |
-| Медиа | Pillow (`ImageField`), отдельная папка для фото каждого поста |
-| Frontend | Django Templates, Bootstrap 5.3, Swiper.js |
+| Frontend | Django Templates, Bootstrap 5.3, Bootstrap Icons, Swiper.js, чистый JavaScript (`fetch`) |
 | Админка | django-unfold |
-| Локализация | `ru`, часовой пояс `Asia/Tashkent` |
-
-## Модель данных
-
-```mermaid
-erDiagram
-    USER ||--o{ ARTICLE : "пишет"
-    CATEGORY ||--o{ ARTICLE : "содержит"
-    ARTICLE ||--o{ ARTICLE_IMAGE : "галерея"
-    ARTICLE ||--o{ ARTICLE_COMMENT : "комментарии"
-    USER ||--o{ ARTICLE_COMMENT : "оставляет"
-    ARTICLE ||--|| LIKE : "лайки"
-    ARTICLE ||--|| DISLIKE : "дизлайки"
-    LIKE }o--o{ USER : "M2M"
-    DISLIKE }o--o{ USER : "M2M"
-    ARTICLE ||--o{ ARTICLE_VIEWS : "просмотры"
-    USER ||--o{ ARTICLE_VIEWS : "смотрит"
-
-    ARTICLE {
-        string name
-        text short_description
-        text full_description
-        image preview
-        int views_quantity
-        datetime created_at
-        datetime updated_at
-    }
-```
+| Конфигурация | environs, секреты хранятся в `.env` |
+| Тесты | `django.test.TestCase`, 31 тест |
 
 ## Быстрый старт
 
@@ -149,68 +147,130 @@ erDiagram
 git clone https://github.com/abduvaitov-a/django-social-app-project.git
 cd django-social-app-project
 
-# 2. Создать и активировать виртуальное окружение
+# 2. Виртуальное окружение и зависимости
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # Linux / macOS
-
-# 3. Установить зависимости
 pip install -r requirements.txt
 
-# 4. Применить миграции и создать администратора
+# 3. Настройки: скопировать пример и вписать свой SECRET_KEY
+copy .env.example .env         # Windows
+# cp .env.example .env         # Linux / macOS
+
+# 4. База данных и администратор
 cd project
 python manage.py migrate
 python manage.py createsuperuser
 
-# 5. (необязательно) Наполнить сайт демо-контентом:
-#    16 постов в 5 категориях, фото, комментарии, лайки, слайдер
+# 5. (необязательно) Демо-контент: 22 поста в 8 категориях, авторы, комментарии, лайки, подписки
 python manage.py seed_demo
 
-# 6. Запустить сервер
+# 6. Запуск
 python manage.py runserver
 ```
 
-- Сайт: http://127.0.0.1:8000/
-- Админ-панель: http://127.0.0.1:8000/admin/
+Сайт откроется на http://127.0.0.1:8000/, админка — на http://127.0.0.1:8000/admin/.
 
-> Команда `seed_demo` идемпотентна: при повторном запуске она ничего не дублирует. Демо-пользователи создаются без пароля, войти под ними нельзя.
+> `seed_demo` можно запускать повторно, данные не задублируются. Демо-авторы создаются без пароля, войти под ними нельзя.
+
+## Как это устроено
+
+Несколько решений, о которых стоит рассказать:
+
+- **Нет проблемы N+1.** Списки статей строятся одной функцией `articles_with_counts()` ([main/views.py](project/main/views.py)). `select_related` подтягивает категорию и автора одним JOIN, а `annotate(Count(...))` считает лайки и комментарии в SQL, а не в цикле Python.
+- **AJAX с запасным вариантом.** Лайк, подписка и комментарий — обычные `<form method="post">`. Скрипт [app.js](project/static/js/app.js) перехватывает отправку и шлёт её через `fetch` с заголовком `X-Requested-With`. Сервер в этом случае отвечает JSON, а без JS делает обычный redirect.
+- **Права доступа.** `@login_required` и `@require_POST` стоят на действиях, а `AuthorRequiredMixin` (`LoginRequiredMixin` + `UserPassesTestMixin`) пускает к редактированию и удалению только автора. Проверка дублируется на сервере, скрытой кнопки в шаблоне недостаточно.
+- **Защита от типичных ошибок.** Сортировка принимается только из белого списка, поэтому `?sort=что-угодно` не роняет сайт. `?next=` проверяется через `url_has_allowed_host_and_scheme` (защита от open redirect). Выход возможен только через POST.
+- **Профиль создаётся автоматически.** Это делает сигнал `post_save` ([users/signals.py](project/users/signals.py)), а пользователи, зарегистрированные раньше, получили профиль через миграцию данных.
+- **Схема лайков упрощена.** Вместо отдельных моделей `Like` и `Dislike` теперь поля `ManyToMany` прямо в `Article`. Существующие голоса перенесены миграцией ([0008_redesign.py](project/main/migrations/0008_redesign.py)).
+- **Секреты вынесены в `.env`.** `SECRET_KEY`, `DEBUG` и `ALLOWED_HOSTS` читаются из `.env` через `environs`.
+
+## Модель данных
+
+```mermaid
+erDiagram
+    USER ||--|| PROFILE : "профиль"
+    USER ||--o{ ARTICLE : "пишет"
+    CATEGORY ||--o{ ARTICLE : "содержит"
+    ARTICLE ||--o{ ARTICLE_IMAGE : "галерея"
+    ARTICLE ||--o{ ARTICLE_COMMENT : "комментарии"
+    USER ||--o{ ARTICLE_COMMENT : "оставляет"
+    ARTICLE }o--o{ USER : "liked_by / disliked_by"
+    ARTICLE ||--o{ ARTICLE_VIEWS : "уникальные просмотры"
+    USER ||--o{ FOLLOW : "подписчик"
+    USER ||--o{ FOLLOW : "автор"
+
+    ARTICLE {
+        string name
+        text short_description
+        text full_description
+        image preview
+        int views_quantity
+        datetime created_at
+    }
+    CATEGORY {
+        string name
+        string color
+    }
+    PROFILE {
+        image avatar
+        text bio
+    }
+```
 
 ## Маршруты
 
 | URL | Описание |
 |---|---|
-| `/` | Главная: слайдер, новые и популярные посты |
-| `/news/` | Лента (`?category_id=`, `?order=`, `?page=`) |
-| `/news/<id>/` | Страница поста и комментарии |
-| `/news/create/` | Создание поста |
-| `/news/<id>/update/` | Редактирование поста |
-| `/news/<id>/delete/` | Удаление поста |
-| `/news/<id>/vote/<add_like\|add_dislike>/` | Лайк или дизлайк |
-| `/search/?q=` | Поиск по постам |
-| `/users/registration/` | Регистрация |
-| `/users/login/` · `/users/logout/` | Вход и выход |
-| `/users/me/` | Профиль и статистика |
+| `/` | Главная |
+| `/news/` | Лента (`?category=`, `?sort=new\|old\|popular\|liked\|name`, `?page=`) |
+| `/news/<id>/` | Страница поста |
+| `/news/create/` · `/news/<id>/update/` · `/news/<id>/delete/` | Создание, редактирование, удаление |
+| `/news/<id>/vote/<like\|dislike>/` | Лайк или дизлайк (POST, AJAX) |
+| `/news/<id>/comment/` · `/comments/<id>/delete/` | Добавить или удалить комментарий (POST, AJAX) |
+| `/feed/` | Лента подписок |
+| `/search/?q=` | Поиск |
+| `/about/` | О проекте |
+| `/users/registration/` · `/users/login/` · `/users/logout/` | Регистрация, вход, выход |
+| `/users/me/` · `/users/me/edit/` | Мой профиль, настройки |
+| `/users/<username>/` · `/users/<username>/follow/` | Страница автора, подписка (POST, AJAX) |
 | `/admin/` | Админ-панель |
+
+## Тесты
+
+```bash
+cd project
+python manage.py test
+```
+
+31 тест проверяет открытие страниц, 404, фильтры и сортировку, поиск, уникальные просмотры, права на создание, редактирование и удаление, лайки (переключение, взаимоисключение, запрет голосовать за свой пост), комментарии, регистрацию и вход (включая `?next=` и внешние ссылки), профиль, подписки и ленту подписок.
 
 ## Структура проекта
 
 ```
 django-social-app-project/
+├── .env.example              # пример настроек
 ├── requirements.txt
-├── docs/images/          # скриншоты для README
+├── docs/images/              # скриншоты для README
 └── project/
     ├── manage.py
-    ├── project/               # настройки, корневой urls.py
-    ├── main/                  # посты, категории, комментарии, лайки, поиск
+    ├── project/              # settings.py, корневой urls.py
+    ├── main/                 # посты, категории, комментарии, лайки, поиск, лента
     │   ├── models.py
     │   ├── views.py
     │   ├── forms.py
-    │   ├── management/commands/seed_demo.py   # демо-контент
-    │   └── templates/main/
-    ├── users/                 # регистрация, вход, профиль
-    │   └── templates/users/
-    ├── templates/             # base.html и общие компоненты (navbar, card, pagination)
-    └── media/                 # загруженные изображения (media/demo — фото для демо)
+    │   ├── context_processors.py        # категории в меню на каждой странице
+    │   ├── management/commands/seed_demo.py
+    │   ├── templates/main/
+    │   └── tests.py
+    ├── users/                # регистрация, вход, профиль, подписки
+    │   ├── models.py         # Profile, Follow
+    │   ├── signals.py        # автосоздание профиля
+    │   ├── templates/users/
+    │   └── tests.py
+    ├── templates/            # base.html, 403/404, общие компоненты
+    ├── static/               # css/style.css, js/app.js
+    └── media/demo/           # фото для демо-контента
 ```
 
 ## Благодарности

@@ -1,18 +1,21 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Удаление поста
-{% endblock %}
+{% block title %}Удаление поста{% endblock %}
 
 {% block content %}
-<div class="container">
-    <form action="" method="post">
-        {% csrf_token %}
-
-        <p>Вы действительно хотите удалить пост с названием: <b>{{ article.name }}</b></p>
-
-        <input type="submit" value="Да" class="btn btn-dark">
-        <a href="{% url 'news-detail' article.pk %}" class="btn btn-primary"></a>
-    </form>
+<div class="container py-5" style="max-width: 560px">
+    <div class="surface p-4 p-lg-5 text-center">
+        <div class="mb-3"><i class="bi bi-exclamation-triangle text-danger" style="font-size: 3rem"></i></div>
+        <h1 class="h3">Удалить пост?</h1>
+        <p class="text-muted-2">
+            Пост <b class="text-body">«{{ article.name }}»</b> будет удалён вместе с фото, комментариями и лайками.
+            Это действие нельзя отменить.
+        </p>
+        <form method="post" class="d-flex gap-2 justify-content-center mt-4">
+            {% csrf_token %}
+            <a href="{{ article.get_absolute_url }}" class="btn btn-outline-secondary">Отмена</a>
+            <button class="btn btn-danger"><i class="bi bi-trash me-1"></i> Да, удалить</button>
+        </form>
+    </div>
 </div>
 {% endblock %}

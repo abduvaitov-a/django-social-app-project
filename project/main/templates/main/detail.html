@@ -1,184 +1,166 @@
 {% extends 'base.html' %}
+{% load humanize %}
 
-{% block title %}
-{{ article_detail.name }}
-{% endblock %}
-
+{% block title %}{{ article.name }}{% endblock %}
+{% block description %}{{ article.short_description|truncatechars:150 }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"/>
-
-<style>
-
-    .swiper {
-      width: 100%;
-      height: 100%;
-    }
-
-    .swiper-slide {
-      text-align: center;
-      font-size: 18px;
-      background: #444;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .swiper-slide img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-
-    .swiper {
-      width: 100%;
-      height: 300px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .swiper-slide {
-      background-size: cover;
-      background-position: center;
-    }
-
-    .mySwiper2 {
-      height: 80%;
-      width: 100%;
-    }
-
-    .mySwiper {
-      height: 20%;
-      box-sizing: border-box;
-      padding: 10px 0;
-    }
-
-    .mySwiper .swiper-slide {
-      width: 25%;
-      height: 100%;
-      opacity: 0.4;
-    }
-
-    .mySwiper .swiper-slide-thumb-active {
-      opacity: 1;
-    }
-
-    .swiper-slide img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css">
 {% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="row">
-        <div class="col-6">{% include './components/_article-slider.html' %}</div>
-        <div class="col-6">
-            <h1 class="text-center mb-4">{{ article_detail.name }}</h1>
-            <ul class="list-group list-group-flush">
-                <li class="list-group-item">
-                    <b>Кол-во просмотров: </b>{{ article_detail.views_quantity }}
-                </li>
-                <li class="list-group-item">
-                    <b>Категория: </b>{{ article_detail.category.name }}
-                </li>
-                <li class="list-group-item">
-                    <b>Автор: </b>{{ article_detail.user }}
-                </li>
-                <li class="list-group-item">
-                    <b>Создано в: </b>{{ article_detail.created_at }}
-                </li>
-                <li class="list-group-item">
-                    <b>Кол-во лайков: </b>{{ article_detail.likes.user.count }}
-                </li>
-                <li class="list-group-item">
-                    <b>Кол-во дизлайков: </b>{{ article_detail.dislikes.user.count }}
-                </li>
-                <li class="list-group-item">
-                    <b>Кол-во комментариев: </b>{{ article_detail.comments.count }}
-                </li>
-            </ul>
+<article class="container py-4">
+    {# ---------- Заголовок ---------- #}
+    <header class="article-header mb-4">
+        <a href="{{ article.category.get_absolute_url }}" class="badge-cat" style="--cat: {{ article.category.color }}">{{ article.category.name }}</a>
+        <h1>{{ article.name }}</h1>
+        <p class="lead">{{ article.short_description }}</p>
+        <div class="meta justify-content-center flex-wrap">
+            <a href="{% url 'author-page' article.user.username %}" class="d-inline-flex align-items-center gap-2">
+                {% include 'components/_avatar.html' with u=article.user size=36 %}
+                <span class="author">{{ article.user.get_full_name|default:article.user.username }}</span>
+            </a>
+            <span>·</span>
+            <span title="{{ article.created_at }}">{{ article.created_at|date:'j E Y' }}</span>
+            <span>·</span>
+            <span><i class="bi bi-clock me-1"></i>{{ article.reading_time }} мин чтения</span>
+            <span>·</span>
+            <span><i class="bi bi-eye me-1"></i>{{ article.views_quantity|intcomma }}</span>
+        </div>
+    </header>
 
-            {% if request.user.is_authenticated and request.user != article_detail.user %}
-            <a href="{% url 'add-vote' article_detail.id 'add_like' %}"
-               class="btn btn-outline-success {% if user in article_detail.likes.user.all %}active{% endif %}">Like</a>
-            <a href="{% url 'add-vote' article_detail.id 'add_dislike' %}"
-               class="btn btn-outline-danger {% if user in article_detail.dislikes.user.all %}active{% endif %}">Dislike</a>
-            {% elif request.user == article_detail.user %}
-            <a href="{% url 'update-article' article_detail.pk %}" class="btn btn-outline-success">Изменить</a>
-            <a href="{% url 'delete-article' article_detail.pk %}" class="btn btn-outline-danger">Удалить</a>
+    {% if article.preview %}
+    <div class="article-cover mb-4"><img src="{{ article.preview.url }}" alt="{{ article.name }}"></div>
+    {% endif %}
+
+    {# ---------- Панель действий: лайки, комментарии, поделиться, редактирование ---------- #}
+    <div class="action-bar surface mb-5" data-vote-bar>
+        <div class="d-flex gap-2 align-items-center">
+            {% if user.is_authenticated and user != article.user %}
+            <form method="post" action="{% url 'add-vote' article.pk 'like' %}" data-ajax="vote">
+                {% csrf_token %}
+                <button class="vote-btn like {% if has_liked %}active{% endif %}" title="Нравится">
+                    <i class="bi bi-hand-thumbs-up"></i> <span data-likes>{{ article.likes_count }}</span>
+                </button>
+            </form>
+            <form method="post" action="{% url 'add-vote' article.pk 'dislike' %}" data-ajax="vote">
+                {% csrf_token %}
+                <button class="vote-btn dislike {% if has_disliked %}active{% endif %}" title="Не нравится">
+                    <i class="bi bi-hand-thumbs-down"></i> <span data-dislikes>{{ dislikes_count }}</span>
+                </button>
+            </form>
+            {% else %}
+            {# Автор не голосует за свой пост; гостя отправляем на вход #}
+            <a href="{% if user.is_authenticated %}#{% else %}{% url 'login-page' %}?next={{ request.path }}{% endif %}"
+               class="vote-btn like" title="{% if user.is_authenticated %}Лайки{% else %}Войдите, чтобы голосовать{% endif %}">
+                <i class="bi bi-hand-thumbs-up"></i> <span data-likes>{{ article.likes_count }}</span>
+            </a>
+            <span class="vote-btn dislike"><i class="bi bi-hand-thumbs-down"></i> <span data-dislikes>{{ dislikes_count }}</span></span>
+            {% endif %}
+            <a href="#comments" class="vote-btn"><i class="bi bi-chat"></i> <span data-comments-count>{{ article.comments_count }}</span></a>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="button" class="vote-btn" data-share><i class="bi bi-share"></i> Поделиться</button>
+            {% if user == article.user %}
+            <a href="{% url 'update-article' article.pk %}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Изменить</a>
+            <a href="{% url 'delete-article' article.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i></a>
             {% endif %}
         </div>
     </div>
 
-    <div class="my-5">
-        <h2 class="text-center mb-4">Полное описание</h2>
-        <p class="text-center">{{ article_detail.full_description }}</p>
+    {# ---------- Текст ---------- #}
+    <div class="article-body mb-5">
+        {{ article.full_description|default:article.short_description|linebreaks }}
     </div>
 
-    <section>
-        <h2 class="text-center mb-4">Комментарии</h2>
-        <div class="row row-gap-4 mb-4">
-            {% for comment in article_detail.comments.all %}
-            <div class="col-4">
-                <div class="card">
-                    <div class="card-header">
-                        Quote
-                    </div>
-                    <div class="card-body">
-                        <figure>
-                            <blockquote class="blockquote">
-                                <p>{{ comment.content }}</p>
-                            </blockquote>
-                            <figcaption class="blockquote-footer">
-                                {{ comment.user }}
-                            </figcaption>
-                        </figure>
-                    </div>
-                </div>
+    {# ---------- Галерея ---------- #}
+    {% if images %}
+    <section class="gallery mx-auto mb-5" style="max-width: 900px">
+        <div class="section-title"><h2 class="h4">Фотогалерея</h2><span class="text-muted-2">{{ images|length }} фото</span></div>
+        <div class="swiper main-swiper">
+            <div class="swiper-wrapper">
+                {% for item in images %}
+                <div class="swiper-slide"><img src="{{ item.image.url }}" alt="Фото {{ forloop.counter }}"></div>
+                {% endfor %}
             </div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+        <div class="swiper thumbs-swiper">
+            <div class="swiper-wrapper">
+                {% for item in images %}
+                <div class="swiper-slide"><img src="{{ item.image.url }}" alt=""></div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    {# ---------- Об авторе ---------- #}
+    <div class="author-box surface mb-5">
+        {% include 'components/_avatar.html' with u=article.user size=64 %}
+        <div class="flex-grow-1">
+            <small class="text-muted-2">Автор</small>
+            <h3 class="h5 mb-1"><a href="{% url 'author-page' article.user.username %}" class="text-body">{{ article.user.get_full_name|default:article.user.username }}</a></h3>
+            <p class="text-muted-2 mb-0 small">{{ article.user.profile.bio|default:'Автор пока ничего не рассказал о себе.' }}</p>
+        </div>
+        {% include 'users/components/_follow_button.html' with author=article.user %}
+    </div>
+
+    {# ---------- Комментарии ---------- #}
+    <section id="comments" class="surface p-4 mx-auto mb-5" style="max-width: 760px">
+        <h2 class="h4 mb-3">Комментарии <span class="text-muted-2 fw-normal" data-comments-count>{{ article.comments_count }}</span></h2>
+
+        <div id="comment-list">
+            {% for comment in comments %}
+            {% include 'main/components/_comment.html' %}
+            {% empty %}
+            <p id="no-comments" class="text-muted-2 py-3 mb-0">Комментариев пока нет — будьте первым!</p>
             {% endfor %}
         </div>
 
-        {% if request.user.is_authenticated %}
-        <form action="" method="post">
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add-comment' article.pk %}" data-ajax="comment" class="d-flex gap-3 mt-4">
             {% csrf_token %}
-            {{ form }}
-            <button class="btn btn-success mt-4">отправить</button>
+            {% include 'components/_avatar.html' with u=user size=40 %}
+            <div class="flex-grow-1">
+                {{ form.content }}
+                <button class="btn btn-primary mt-2"><i class="bi bi-send me-1"></i> Отправить</button>
+            </div>
         </form>
         {% else %}
-        <p>Только авторизованные пользователи могут оставлять комментарии.</p>
+        <div class="alert alert-light border mt-4 mb-0">
+            <a href="{% url 'login-page' %}?next={{ request.path }}">Войдите</a>, чтобы оставить комментарий.
+        </div>
         {% endif %}
     </section>
 
-</div>
+    {# ---------- Похожие статьи ---------- #}
+    {% if related_articles %}
+    <section>
+        <div class="section-title"><h2>Ещё в категории «{{ article.category.name }}»</h2></div>
+        <div class="row g-4">
+            {% for article in related_articles %}
+            <div class="col-md-6 col-lg-4">{% include 'components/_card.html' %}</div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</article>
 {% endblock %}
 
 {% block extra_script %}
+{% if images %}
 <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
-
 <script>
-    var swiper = new Swiper(".mySwiper", {
-      spaceBetween: 10,
-      slidesPerView: 4,
-      freeMode: true,
-      watchSlidesProgress: true,
-    });
-    var swiper2 = new Swiper(".mySwiper2", {
-      spaceBetween: 10,
-      navigation: {
-        nextEl: ".swiper-button-next",
-        prevEl: ".swiper-button-prev",
-      },
-      thumbs: {
-        swiper: swiper,
-      },
+    // Галерея: большой слайдер + миниатюры под ним
+    const thumbs = new Swiper('.thumbs-swiper', {spaceBetween: 10, slidesPerView: 4, watchSlidesProgress: true});
+    new Swiper('.main-swiper', {
+        spaceBetween: 10,
+        navigation: {nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev'},
+        thumbs: {swiper: thumbs},
     });
 </script>
+{% endif %}
 {% endblock %}

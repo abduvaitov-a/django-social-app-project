@@ -1,27 +1,53 @@
 {% extends 'base.html' %}
 
-{% block title %}
-Профиль
-{% endblock %}
+{% block title %}{{ author.get_full_name|default:author.username }}{% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container py-4">
+    {# ---------- Шапка профиля ---------- #}
+    <div class="profile-cover"></div>
+    <div class="surface profile-card mb-5">
+        <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+            {% include 'components/_avatar.html' with u=author size=120 %}
+            <div class="flex-grow-1 pb-2">
+                <h1 class="h2 mb-0">{{ author.get_full_name|default:author.username }}</h1>
+                <span class="text-muted-2">@{{ author.username }} · на сайте с {{ author.date_joined|date:'E Y' }}</span>
+            </div>
+            <div class="pb-2 d-flex flex-wrap gap-2">
+                {% if is_owner %}
+                <a href="{% url 'edit-profile' %}" class="btn btn-outline-secondary"><i class="bi bi-gear me-1"></i> Редактировать профиль</a>
+                <a href="{% url 'create-post' %}" class="btn btn-gradient"><i class="bi bi-plus-lg"></i> Новый пост</a>
+                {% else %}
+                {% include 'users/components/_follow_button.html' %}
+                {% endif %}
+            </div>
+        </div>
 
-    <ul class="list-group list-group-action my-4">
-        <li class="list-group-item list-group-item-action"><b>Имя пользователя:</b>{{ user.username }}</li>
-        <li class="list-group-item list-group-item-action"><b>Почта:</b>{{ user.email }}</li>
-        <li class="list-group-item list-group-item-action"><b>Дата регистрации:</b>{{ user.date_joined }}</li>
-        <li class="list-group-item list-group-item-action"><b>Кол-во статей:</b>{{ articles.count }}</li>
-        <li class="list-group-item list-group-item-action"><b>Кол-во просмотров:</b>{{ total_views }}</li>
-        <li class="list-group-item list-group-item-action"><b>Кол-во всех комментариев:</b>{{ total_comments }}</li>
-        <li class="list-group-item list-group-item-action"><b>Кол-во лайков:</b>{{ total_likes }}</li>
-        <li class="list-group-item list-group-item-action"><b>Кол-во дизлайков:</b>{{ total_dislikes }}</li>
-    </ul>
-    <div class="row row-gap-4 mb-4">
+        <p class="mb-4" style="max-width: 720px">{{ author.profile.bio|default:'Пользователь пока ничего не рассказал о себе.' }}</p>
+
+        <div class="stat-grid">
+            <div class="stat"><div class="value">{{ stats.articles }}</div><div class="label">постов</div></div>
+            <div class="stat"><div class="value">{{ stats.views }}</div><div class="label">просмотров</div></div>
+            <div class="stat"><div class="value">{{ stats.likes }}</div><div class="label">лайков</div></div>
+            <div class="stat"><div class="value">{{ stats.comments }}</div><div class="label">комментариев</div></div>
+            <div class="stat"><div class="value" data-followers-count>{{ stats.followers }}</div><div class="label">подписчиков</div></div>
+            <div class="stat"><div class="value">{{ stats.following }}</div><div class="label">подписок</div></div>
+        </div>
+    </div>
+
+    {# ---------- Посты автора ---------- #}
+    <div class="section-title"><h2>{% if is_owner %}Мои публикации{% else %}Публикации автора{% endif %}</h2></div>
+    {% if articles %}
+    <div class="row g-4">
         {% for article in articles %}
-        <div class="col-4">{% include 'components/_card.html' %}</div>
+        <div class="col-md-6 col-lg-4">{% include 'components/_card.html' %}</div>
         {% endfor %}
     </div>
     {% include 'components/_pagination.html' %}
+    {% elif is_owner %}
+    {% include 'components/_empty.html' with icon='pencil' title='У вас пока нет постов' text='Самое время написать первый!' %}
+    {% else %}
+    {% include 'components/_empty.html' with icon='journal' title='Автор ещё ничего не опубликовал' %}
+    {% endif %}
 </div>
 {% endblock %}

@@ -1,18 +1,8 @@
-{% extends 'base.html' %}
+{% extends 'users/auth_base.html' %}
 
-{% block title %}
-Войти в аккаунт
-{% endblock %}
-
-{% block content %}
-<div class="container">
-    <h1 class="text-center my-5">Войти в аккаунт</h1>
-
-    <form action="" method="post">
-        {% csrf_token %}
-
-        {{ form.as_p }}
-        <button class="btn btn-info mt-3">Отправить</button>
-    </form>
-</div>
-{% endblock %}
+{% block title %}Вход{% endblock %}
+{% block side_title %}С возвращением в Пульс{% endblock %}
+{% block form_title %}Вход в аккаунт{% endblock %}
+{% block form_subtitle %}Рады видеть вас снова!{% endblock %}
+{% block submit_text %}Войти{% endblock %}
+{% block switch_link %}Нет аккаунта? <a href="{% url 'registration-page' %}" class="fw-semibold">Зарегистрируйтесь</a>{% endblock %}

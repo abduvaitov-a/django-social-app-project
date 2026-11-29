@@ -1,9 +1,44 @@
 {% extends 'base.html' %}
 
-{% block title %}
-О нас
-{% endblock %}
+{% block title %}О проекте{% endblock %}
 
 {% block content %}
-О нас
+<div class="container py-4">
+    <section class="cta mb-5 p-lg-5">
+        <h1 class="display-5 mb-3">Пульс — новости, которые пишут люди</h1>
+        <p class="lead opacity-75 mb-0" style="max-width: 640px">
+            Открытая платформа: любой зарегистрированный пользователь может публиковать статьи,
+            обсуждать их в комментариях и подписываться на интересных авторов.
+        </p>
+    </section>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4"><div class="stat surface"><div class="value">{{ stats.articles }}</div><div class="label">публикаций</div></div></div>
+        <div class="col-md-4"><div class="stat surface"><div class="value">{{ stats.categories }}</div><div class="label">категорий</div></div></div>
+        <div class="col-md-4"><div class="stat surface"><div class="value">{{ stats.comments }}</div><div class="label">комментариев</div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3"><div class="surface p-4 h-100">
+            <i class="bi bi-pencil-square fs-2 text-primary"></i>
+            <h3 class="h5 mt-3">Публикации</h3>
+            <p class="text-muted-2 mb-0">Пишите посты с обложкой и фотогалереей, редактируйте и удаляйте свои материалы.</p>
+        </div></div>
+        <div class="col-md-6 col-lg-3"><div class="surface p-4 h-100">
+            <i class="bi bi-hand-thumbs-up fs-2 text-primary"></i>
+            <h3 class="h5 mt-3">Реакции</h3>
+            <p class="text-muted-2 mb-0">Лайки, дизлайки и комментарии работают мгновенно — без перезагрузки страницы.</p>
+        </div></div>
+        <div class="col-md-6 col-lg-3"><div class="surface p-4 h-100">
+            <i class="bi bi-people fs-2 text-primary"></i>
+            <h3 class="h5 mt-3">Подписки</h3>
+            <p class="text-muted-2 mb-0">Подписывайтесь на авторов и читайте их новые посты в персональной ленте.</p>
+        </div></div>
+        <div class="col-md-6 col-lg-3"><div class="surface p-4 h-100">
+            <i class="bi bi-bar-chart fs-2 text-primary"></i>
+            <h3 class="h5 mt-3">Статистика</h3>
+            <p class="text-muted-2 mb-0">В профиле видно просмотры, лайки, комментарии и подписчиков автора.</p>
+        </div></div>
+    </div>
+</div>
 {% endblock %}

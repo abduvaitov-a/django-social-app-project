@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои подписки{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="mb-1">Лента подписок</h1>
+        <p class="text-muted-2 mb-0">Новые посты авторов, на которых вы подписаны ({{ following_count }})</p>
+    </div>
+
+    {% if articles %}
+    <div class="row g-4">
+        {% for article in articles %}
+        <div class="col-md-6 col-lg-4">{% include 'components/_card.html' %}</div>
+        {% endfor %}
+    </div>
+    {% include 'components/_pagination.html' %}
+    {% else %}
+    {% include 'components/_empty.html' with icon='people' title='Здесь пока пусто' text='Подпишитесь на авторов, и их новые посты появятся в этой ленте.' %}
+    <div class="text-center mt-3"><a href="{% url 'news-page' %}" class="btn btn-primary">Найти интересных авторов</a></div>
+    {% endif %}
+</div>
+{% endblock %}

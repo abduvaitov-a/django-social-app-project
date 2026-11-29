@@ -1,23 +1,41 @@
-"""Наполняет сайт демо-контентом: категории, посты с фото, комментарии, лайки, слайдер.
+"""Наполняет сайт демо-контентом: категории, авторы, посты с фото, комментарии, лайки, подписки.
 
 Запуск:  python manage.py seed_demo
 Повторный запуск безопасен: уже существующие посты и пользователи не дублируются.
 Фото лежат в media/demo/ (Unsplash, бесплатная лицензия).
 """
 import random
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
 
-from main.models import (Article, ArticleComment, ArticleImage, Category,
-                         Dislike, HomeSlider, Like)
+from main.models import Article, ArticleComment, ArticleImage, Category
+from users.models import Follow
 
-DEMO_USERS = ['dilnoza', 'timur_dev', 'kamila_m', 'sardor99', 'nodira', 'aziz_music']
+# Цвет бейджа для каждой категории
+CATEGORIES = {
+    'Спорт': '#16a34a',
+    'Политика': '#dc2626',
+    'Мир': '#0284c7',
+    'Музыка': '#c026d3',
+    'Технологии': '#4f46e5',
+    'Наука': '#0d9488',
+    'Здоровье': '#ea580c',
+    'Экономика': '#ca8a04',
+}
 
-SLIDER = ['demo/slider-1.jpg', 'demo/slider-2.jpg', 'demo/slider-3.jpg']
+# username -> (имя, фамилия, о себе)
+DEMO_USERS = {
+    'dilnoza': ('Дилноза', 'Каримова', 'Пишу о здоровье, спорте и науке простым языком.'),
+    'timur_dev': ('Тимур', 'Алиев', 'Backend-разработчик. Рассказываю о технологиях и программировании.'),
+    'kamila_m': ('Камила', 'Маликова', 'Журналист. Политика, общество и городская среда.'),
+    'sardor99': ('Сардор', 'Рахимов', 'Люблю футбол, путешествия и цифры.'),
+    'nodira': ('Нодира', 'Юсупова', 'Космос, музыка и всё, что вдохновляет.'),
+    'aziz_music': ('Азиз', 'Назаров', 'Музыкант и звукорежиссёр. О музыке — с любовью.'),
+}
 
 ARTICLES = [
     # ---------- Спорт ----------
@@ -238,6 +256,87 @@ ARTICLES = [
         'preview': 'demo/tech-board.jpg',
         'gallery': ['demo/tech-board.jpg', 'demo/tech-circuit.jpg'],
     },
+    # ---------- Наука ----------
+    {
+        'category': 'Наука', 'author': 'kamila_m', 'views': 321, 'days_ago': 1,
+        'name': 'Телескоп как машина времени: свет из прошлого',
+        'short': 'Глядя на далёкие галактики, мы видим их такими, какими они были '
+                 'миллионы лет назад. Объясняем почему.',
+        'full': 'Свет движется очень быстро, но не мгновенно. От Солнца он идёт около восьми '
+                'минут, а от далёких галактик — миллионы и миллиарды лет. Поэтому каждый '
+                'снимок глубокого космоса — это взгляд в прошлое Вселенной. Современные '
+                'телескопы ловят настолько старый свет, что позволяют изучать первые '
+                'галактики и понять, как формировались звёзды и планеты.',
+        'preview': 'demo/science-space.jpg',
+        'gallery': ['demo/science-space.jpg', 'demo/world-night.jpg'],
+    },
+    {
+        'category': 'Наука', 'author': 'dilnoza', 'views': 187, 'days_ago': 9,
+        'name': 'Как устроена клетка: краткий гид по биологии',
+        'short': 'Ядро, митохондрии и мембрана — из чего состоит каждая клетка нашего '
+                 'тела и как она работает.',
+        'full': 'Клетка — минимальная единица живого. Мембрана отделяет её от внешней среды '
+                'и пропускает только нужные вещества. В ядре хранится ДНК — инструкция по '
+                'сборке белков. Митохондрии вырабатывают энергию, а рибосомы собирают '
+                'белки по этой инструкции. Современные микроскопы позволяют увидеть эти '
+                'процессы в реальном времени и помогают создавать новые лекарства.',
+        'preview': 'demo/science-cells.jpg',
+        'gallery': ['demo/science-cells.jpg', 'demo/science-lab.jpg', 'demo/science-glass.jpg'],
+    },
+    # ---------- Здоровье ----------
+    {
+        'category': 'Здоровье', 'author': 'nodira', 'views': 296, 'days_ago': 3,
+        'name': 'Тарелка здоровья: как собрать сбалансированный обед',
+        'short': 'Половина — овощи, четверть — белок, четверть — сложные углеводы. '
+                 'Простое правило, которое работает.',
+        'full': 'Чтобы питаться правильно, не обязательно считать калории. Достаточно '
+                'мысленно разделить тарелку: половину занимают овощи и зелень, четверть — '
+                'белок (рыба, курица, бобовые, яйца), ещё четверть — крупы или цельнозерновой '
+                'хлеб. Добавьте немного полезных жиров — орехи или оливковое масло — и '
+                'не забывайте о воде.',
+        'preview': 'demo/health-food.jpg',
+        'gallery': ['demo/health-food.jpg', 'demo/health-salad.jpg'],
+    },
+    {
+        'category': 'Здоровье', 'author': 'dilnoza', 'views': 241, 'days_ago': 6,
+        'name': 'Йога утром: 10 минут, которые меняют день',
+        'short': 'Короткая утренняя практика помогает проснуться, размять спину '
+                 'и настроиться на продуктивный день.',
+        'full': 'Не нужно часами стоять в сложных позах: даже десять минут растяжки утром '
+                'заметно улучшают самочувствие. Начните с дыхания, затем выполните '
+                'несколько наклонов, «кошку-корову» и позу собаки мордой вниз. '
+                'Главное — регулярность и внимание к ощущениям, а не глубина растяжки.',
+        'preview': 'demo/health-yoga.jpg',
+        'gallery': ['demo/health-yoga.jpg', 'demo/health-workout.jpg'],
+    },
+    # ---------- Экономика ----------
+    {
+        'category': 'Экономика', 'author': 'sardor99', 'views': 268, 'days_ago': 2,
+        'name': 'Личный бюджет: правило 50/30/20',
+        'short': 'Простой способ распределять доход: на нужды, желания и накопления. '
+                 'Разбираем на примере.',
+        'full': 'Правило 50/30/20 делит доход на три части. 50% уходит на обязательные '
+                'расходы: жильё, еду, транспорт. 30% — на желания: кафе, хобби, '
+                'путешествия. 20% — на накопления и погашение долгов. Это не жёсткий закон, '
+                'а удобная отправная точка: главное — записывать траты хотя бы месяц и '
+                'увидеть, куда на самом деле уходят деньги.',
+        'preview': 'demo/economy-budget.jpg',
+        'gallery': [],
+    },
+    {
+        'category': 'Экономика', 'author': 'timur_dev', 'views': 203, 'days_ago': 10,
+        'name': 'Что такое инфляция и почему растут цены',
+        'short': 'Объясняем простыми словами, откуда берётся инфляция и как она '
+                 'влияет на сбережения.',
+        'full': 'Инфляция — это постепенный рост цен, из-за которого на одну и ту же сумму '
+                'со временем можно купить меньше товаров. Она возникает, когда спрос '
+                'растёт быстрее предложения или когда дорожают сырьё и производство. '
+                'Небольшая инфляция считается нормой для растущей экономики, а чтобы '
+                'сбережения не «таяли», их стоит хранить в инструментах с доходностью '
+                'выше уровня инфляции.',
+        'preview': 'demo/economy-chart.jpg',
+        'gallery': [],
+    },
 ]
 
 COMMENTS = [
@@ -249,63 +348,80 @@ COMMENTS = [
     'Поделился с друзьями, им тоже понравилось.',
     'Хорошие фото подобраны 👍',
     'А есть источники, где почитать подробнее?',
+    'Коротко и понятно, спасибо!',
+    'Интересная мысль, не задумывался об этом.',
 ]
 
 
 class Command(BaseCommand):
-    help = 'Наполняет сайт демо-контентом (посты, категории, комментарии, лайки, слайдер).'
+    help = 'Наполняет сайт демо-контентом (категории, авторы, посты, комментарии, лайки, подписки).'
 
     @transaction.atomic
     def handle(self, *args, **options):
-        rnd = random.Random(42)
+        rnd = random.Random(42)  # фиксированный seed — при каждом запуске одинаковый результат
 
+        # --- Категории ---
+        for name, color in CATEGORIES.items():
+            Category.objects.update_or_create(name=name, defaults={'color': color})
+
+        # --- Авторы ---
         users = {}
-        for username in DEMO_USERS:
-            user, created = User.objects.get_or_create(username=username)
+        for username, (first_name, last_name, bio) in DEMO_USERS.items():
+            user, created = User.objects.get_or_create(
+                username=username, defaults={'first_name': first_name, 'last_name': last_name})
             if created:
-                user.set_unusable_password()
+                user.set_unusable_password()  # войти под демо-пользователем нельзя
                 user.save()
+            elif not user.first_name:
+                user.first_name, user.last_name = first_name, last_name
+                user.save()
+            if not user.profile.bio:
+                user.profile.bio = bio
+                user.profile.save()
             users[username] = user
-        admin = User.objects.filter(is_superuser=True).first() or User.objects.create_superuser('admin')
-        users['admin'] = admin
+        admin = User.objects.filter(is_superuser=True).first()
+        if admin:
+            users['admin'] = admin
         everyone = list(users.values())
 
-        if not HomeSlider.objects.exists():
-            for path in SLIDER:
-                HomeSlider.objects.create(image=path)
-
+        # --- Посты ---
         now = timezone.now()
         created_count = 0
         for data in ARTICLES:
             if Article.objects.filter(name=data['name']).exists():
                 continue
-            category, _ = Category.objects.get_or_create(name=data['category'])
+            # если суперпользователя ещё нет — его посты достанутся демо-автору
+            author = users.get(data['author'], users['timur_dev'])
             article = Article.objects.create(
                 name=data['name'],
                 short_description=data['short'],
                 full_description=data['full'],
                 preview=data['preview'],
-                category=category,
-                user=users[data['author']],
+                category=Category.objects.get(name=data['category']),
+                user=author,
                 views_quantity=data['views'],
             )
+            # дата публикации «в прошлом», чтобы лента выглядела живой
             moment = now - timedelta(days=data['days_ago'], hours=rnd.randint(0, 10), minutes=rnd.randint(0, 59))
             Article.objects.filter(pk=article.pk).update(created_at=moment, updated_at=moment)
 
             for path in data['gallery']:
                 ArticleImage.objects.create(article=article, image=path)
 
-            like, _ = Like.objects.get_or_create(article=article)
-            dislike, _ = Dislike.objects.get_or_create(article=article)
-            voters = rnd.sample(everyone, k=rnd.randint(3, len(everyone)))
-            like.user.add(*voters[:-1] if len(voters) > 3 else voters)
-            if len(voters) > 3 and rnd.random() < 0.4:
-                dislike.user.add(voters[-1])
+            others = [u for u in everyone if u != author]
+            voters = rnd.sample(others, k=rnd.randint(2, len(others)))
+            article.liked_by.add(*voters[:-1])
+            if rnd.random() < 0.4:
+                article.disliked_by.add(voters[-1])
 
             for text in rnd.sample(COMMENTS, k=rnd.randint(1, 3)):
-                author = rnd.choice([u for u in everyone if u != article.user])
-                ArticleComment.objects.create(article=article, user=author, content=text)
+                ArticleComment.objects.create(article=article, user=rnd.choice(others), content=text)
 
             created_count += 1
+
+        # --- Подписки: каждый демо-автор подписан на 2–4 других ---
+        for user in everyone:
+            for author in rnd.sample([u for u in everyone if u != user], k=rnd.randint(2, 4)):
+                Follow.objects.get_or_create(follower=user, author=author)
 
         self.stdout.write(self.style.SUCCESS(f'Готово: создано постов — {created_count}.'))

@@ -1,18 +1,8 @@
-{% extends 'base.html' %}
+{% extends 'users/auth_base.html' %}
 
-{% block title %}
-создать аккаунт
-{% endblock %}
-
-{% block content %}
-<div class="container">
-    <h1 class="text-center my-5">Создать аккаунт</h1>
-
-    <form action="" method="post">
-        {% csrf_token %}
-
-        {{ form.as_p }}
-        <button class="btn btn-info mt-3">Отправить</button>
-    </form>
-</div>
-{% endblock %}
+{% block title %}Регистрация{% endblock %}
+{% block side_title %}Присоединяйтесь к сообществу авторов{% endblock %}
+{% block form_title %}Создать аккаунт{% endblock %}
+{% block form_subtitle %}Это займёт меньше минуты.{% endblock %}
+{% block submit_text %}Зарегистрироваться{% endblock %}
+{% block switch_link %}Уже есть аккаунт? <a href="{% url 'login-page' %}" class="fw-semibold">Войдите</a>{% endblock %}

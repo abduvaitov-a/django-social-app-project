@@ -1,0 +1,21 @@
+{% load humanize %}
+<div class="comment {% if is_new %}new{% endif %}" id="comment-{{ comment.pk }}">
+    <a href="{% url 'author-page' comment.user.username %}">{% include 'components/_avatar.html' with u=comment.user size=40 %}</a>
+    <div class="bubble">
+        <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+                <a href="{% url 'author-page' comment.user.username %}" class="fw-bold text-body">{{ comment.user.get_full_name|default:comment.user.username }}</a>
+                {% if comment.user == article.user %}<span class="badge text-bg-primary ms-1">автор</span>{% endif %}
+                <small class="text-muted-2 ms-1">{{ comment.created_at|naturaltime }}</small>
+            </div>
+            {% if user == comment.user or user == article.user %}
+            <form method="post" action="{% url 'delete-comment' comment.pk %}" data-ajax="delete-comment"
+                  data-confirm="Удалить комментарий?">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-link text-muted-2 p-0" title="Удалить"><i class="bi bi-trash"></i></button>
+            </form>
+            {% endif %}
+        </div>
+        <p class="content">{{ comment.content }}</p>
+    </div>
+</div>
