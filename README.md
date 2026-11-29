@@ -10,7 +10,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Unfold](https://img.shields.io/badge/Admin-django--unfold-6D28D9)
 
-<img src="docs/screenshots/news.png" alt="Лента новостей" width="900">
+<img src="docs/screenshots/home.png" alt="Главная страница" width="900">
 
 </div>
 
@@ -53,22 +53,54 @@
 
 ## Скриншоты
 
+### Главная и лента
+
 <table>
   <tr>
-    <td width="50%"><b>Главная страница</b><br><img src="docs/screenshots/home.png" alt="Главная страница"></td>
-    <td width="50%"><b>Страница поста: галерея, статистика, комментарии</b><br><img src="docs/screenshots/article.png" alt="Страница поста"></td>
+    <td width="50%"><b>Главная: слайдер и свежие публикации</b><br><img src="docs/screenshots/home-latest.png" alt="Главная страница"></td>
+    <td width="50%"><b>Лента: фильтры, сортировка, пагинация</b><br><img src="docs/screenshots/news.png" alt="Лента новостей"></td>
+  </tr>
+</table>
+
+### Новости по категориям
+
+<table>
+  <tr>
+    <td width="50%"><b>Спорт</b><br><img src="docs/screenshots/category-sport.png" alt="Категория Спорт"></td>
+    <td width="50%"><b>Технологии</b><br><img src="docs/screenshots/category-tech.png" alt="Категория Технологии"></td>
   </tr>
   <tr>
-    <td><b>Лента: фильтр по категориям и сортировка</b><br><img src="docs/screenshots/news.png" alt="Лента новостей"></td>
-    <td><b>Профиль автора со статистикой</b><br><img src="docs/screenshots/profile.png" alt="Профиль"></td>
+    <td><b>Мир</b><br><img src="docs/screenshots/category-world.png" alt="Категория Мир"></td>
+    <td><b>Музыка</b><br><img src="docs/screenshots/category-music.png" alt="Категория Музыка"></td>
   </tr>
   <tr>
-    <td><b>Создание поста</b><br><img src="docs/screenshots/create-post.png" alt="Создание поста"></td>
-    <td><b>Админ-панель (django-unfold)</b><br><img src="docs/screenshots/admin.png" alt="Админ-панель"></td>
+    <td><b>Политика</b><br><img src="docs/screenshots/category-politics.png" alt="Категория Политика"></td>
+    <td></td>
+  </tr>
+</table>
+
+### Пост
+
+<table>
+  <tr>
+    <td width="50%"><b>Галерея, статистика, лайки и дизлайки</b><br><img src="docs/screenshots/article.png" alt="Страница поста"></td>
+    <td width="50%"><b>Полное описание и комментарии</b><br><img src="docs/screenshots/comments.png" alt="Комментарии"></td>
+  </tr>
+</table>
+
+### Пользователь и админка
+
+<table>
+  <tr>
+    <td width="50%"><b>Профиль автора со статистикой</b><br><img src="docs/screenshots/profile.png" alt="Профиль"></td>
+    <td width="50%"><b>Создание поста</b><br><img src="docs/screenshots/create-post.png" alt="Создание поста"></td>
   </tr>
   <tr>
     <td><b>Вход</b><br><img src="docs/screenshots/login.png" alt="Вход"></td>
     <td><b>Регистрация</b><br><img src="docs/screenshots/registration.png" alt="Регистрация"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Админ-панель на django-unfold: редактирование категории и автора прямо в списке</b><br><img src="docs/screenshots/admin.png" alt="Админ-панель"></td>
   </tr>
 </table>
 
@@ -130,14 +162,18 @@ cd project
 python manage.py migrate
 python manage.py createsuperuser
 
-# 5. Запустить сервер
+# 5. (необязательно) Наполнить сайт демо-контентом:
+#    16 постов в 5 категориях, фото, комментарии, лайки, слайдер
+python manage.py seed_demo
+
+# 6. Запустить сервер
 python manage.py runserver
 ```
 
 - Сайт: http://127.0.0.1:8000/
 - Админ-панель: http://127.0.0.1:8000/admin/
 
-> Чтобы лента не была пустой, добавьте через админку пару категорий и фото для слайдера главной страницы.
+> Команда `seed_demo` идемпотентна: при повторном запуске она ничего не дублирует. Демо-пользователи создаются без пароля, войти под ними нельзя.
 
 ## Маршруты
 
@@ -150,7 +186,7 @@ python manage.py runserver
 | `/news/<id>/update/` | Редактирование поста |
 | `/news/<id>/delete/` | Удаление поста |
 | `/news/<id>/vote/<add_like\|add_dislike>/` | Лайк или дизлайк |
-| `/search/?q=` | Поиск |
+| `/search/?q=` | Поиск по постам |
 | `/users/registration/` | Регистрация |
 | `/users/login/` · `/users/logout/` | Вход и выход |
 | `/users/me/` | Профиль и статистика |
@@ -169,12 +205,17 @@ django-social-app-project/
     │   ├── models.py
     │   ├── views.py
     │   ├── forms.py
+    │   ├── management/commands/seed_demo.py   # демо-контент
     │   └── templates/main/
     ├── users/                 # регистрация, вход, профиль
     │   └── templates/users/
     ├── templates/             # base.html и общие компоненты (navbar, card, pagination)
-    └── media/                 # загруженные изображения
+    └── media/                 # загруженные изображения (media/demo — фото для демо)
 ```
+
+## Благодарности
+
+Фотографии в демо-контенте взяты с [Unsplash](https://unsplash.com) и используются по [лицензии Unsplash](https://unsplash.com/license).
 
 ## Автор
 
